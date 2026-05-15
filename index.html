@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Temujanji Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass-effect { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .gradient-bg { background: linear-gradient(135deg, #1e3a8a 0%, #10b981 100%); }
+        .tab-active { border-bottom: 3px solid #10b981; color: #10b981; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <div class="bg-blue-600 p-2 rounded-lg">
+                        <i class="fas fa-calendar-check text-white text-xl"></i>
+                    </div>
+                    <span class="text-xl font-bold text-gray-800">Appoint<span class="text-emerald-500">Me</span></span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="switchTab('user')" id="btn-user" class="px-4 py-2 font-medium transition-all tab-active">Pelanggan</button>
+                    <button onclick="switchTab('admin')" id="btn-admin" class="px-4 py-2 font-medium text-gray-500 hover:text-emerald-500 transition-all">Admin Dashboard</button>
+                    <button id="logout-btn" onclick="adminLogout()" class="hidden text-gray-400 hover:text-red-500 transition-colors p-2" title="Log Keluar Admin">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div id="hero-section" class="gradient-bg py-12 px-4 text-center text-white">
+        <h1 class="text-3xl md:text-4xl font-extrabold mb-2">Tempah Temujanji Anda Dengan Mudah</h1>
+        <p class="text-blue-100 opacity-90 max-w-2xl mx-auto">Pilih servis, tarikh, dan masa yang sesuai. Kami akan menguruskan selebihnya.</p>
+    </div>
+
+    <main class="max-w-6xl mx-auto p-4 md:p-8">
+        
+        <section id="user-view" class="block animate-fade-in">
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="md:col-span-2">
+                    <div class="bg-white rounded-2xl shadow-xl p-6 md:p-8 border border-gray-100">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                            <i class="fas fa-edit mr-3 text-emerald-500"></i> Maklumat Tempahan
+                        </h2>
+                        
+                        <form id="bookingForm" class="space-y-6">
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Nama Penuh</label>
+                                    <input type="text" id="name" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all" placeholder="Masukkan nama penuh">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">No. Telefon (WhatsApp)</label>
+                                    <input type="tel" id="phone" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all" placeholder="Contoh: 0123456789">
+                                </div>
+                            </div>
+
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Kategori Servis</label>
+                                    <select id="category" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all appearance-none">
+                                        <option value="">Pilih Kategori</option>
+                                        <option value="Salon">Salon Kecantikan</option>
+                                        <option value="Klinik">Klinik Kesihatan</option>
+                                        <option value="Bengkel">Bengkel Kenderaan</option>
+                                        <option value="Tutor">Tutor Peribadi</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Tarikh</label>
+                                    <input type="date" id="date" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Masa</label>
+                                <div class="grid grid-cols-3 md:grid-cols-5 gap-3" id="time-slots">
+                                    <!-- Masa akan diisi melalui JS -->
+                                </div>
+                                <input type="hidden" id="selected-time" required>
+                            </div>
+
+                            <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-4 rounded-xl shadow-lg transition-all transform hover:-translate-y-1 active:scale-95">
+                                Sahkan Tempahan <i class="fab fa-whatsapp ml-2"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="bg-blue-900 text-white p-6 rounded-2xl shadow-lg">
+                        <h3 class="font-bold text-lg mb-3">Kenapa Pilih Kami?</h3>
+                        <ul class="space-y-3 text-sm text-blue-100">
+                            <li class="flex items-center"><i class="fas fa-check-circle mr-2 text-emerald-400"></i> Pantas & Mudah</li>
+                            <li class="flex items-center"><i class="fas fa-check-circle mr-2 text-emerald-400"></i> Notifikasi WhatsApp Automatik</li>
+                            <li class="flex items-center"><i class="fas fa-check-circle mr-2 text-emerald-400"></i> Peringatan Percuma</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-100">
+                        <img src="https://placehold.co/400x300/e2e8f0/1e293b?text=Professional+Service" alt="Service" class="rounded-lg mb-4 w-full">
+                        <p class="text-sm text-gray-600 italic text-center">"Servis terbaik untuk keselesaan anda setiap hari."</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="admin-view" class="hidden animate-fade-in">
+            <div class="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+                <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">Senarai Tempahan</h2>
+                        <p class="text-sm text-gray-500">Urus dan pantau temujanji pelanggan anda</p>
+                    </div>
+                    <button onclick="clearAllData()" class="bg-red-50 text-red-600 hover:bg-red-100 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                        <i class="fas fa-trash-alt mr-2"></i> Padam Semua
+                    </button>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="bg-gray-50 text-gray-600 text-sm uppercase tracking-wider">
+                                <th class="px-6 py-4 font-semibold">Nama</th>
+                                <th class="px-6 py-4 font-semibold">Kategori</th>
+                                <th class="px-6 py-4 font-semibold">Tarikh & Masa</th>
+                                <th class="px-6 py-4 font-semibold text-center">Status WhatsApp</th>
+                                <th class="px-6 py-4 font-semibold text-right">Tindakan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminTableBody" class="divide-y divide-gray-100">
+                            <!-- Data akan diisi melalui JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="no-data" class="p-12 text-center hidden">
+                    <i class="fas fa-calendar-times text-gray-300 text-5xl mb-4"></i>
+                    <p class="text-gray-500">Tiada rekod tempahan dijumpai.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal Login Admin -->
+    <div id="admin-login-modal" class="fixed inset-0 bg-black/60 z-[70] flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl transform scale-90 transition-transform duration-300" id="login-modal-content">
+            <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i class="fas fa-lock text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2 text-center">Akses Admin</h3>
+            <p class="text-sm text-gray-500 mb-6 text-center">Sila masukkan kata laluan untuk akses dashboard.</p>
+            
+            <div class="mb-4">
+                <input type="password" id="admin-password" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 outline-none transition-all text-center" placeholder="Kata Laluan">
+                <p id="login-error" class="text-red-500 text-xs mt-2 hidden text-center">Kata laluan salah!</p>
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <button onclick="verifyAdminPassword()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition-all">
+                    Log Masuk
+                </button>
+                <button onclick="closeLoginModal()" class="w-full text-gray-500 text-sm py-2 hover:underline">
+                    Batal
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-overlay" class="fixed inset-0 bg-black/60 z-[60] flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl transform scale-90 transition-transform duration-300" id="modal-content">
+            <div class="w-20 h-20 bg-emerald-100 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i class="fab fa-whatsapp text-4xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-800 mb-2">Berjaya Dihantar!</h3>
+            <p class="text-gray-600 mb-6">Pengesahan temujanji telah dihantar ke WhatsApp <span id="notif-phone" class="font-bold text-emerald-600"></span></p>
+            <button onclick="closeModal()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition-all">
+                Tutup
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let bookings = JSON.parse(localStorage.getItem('appointments')) || [];
+        let isAdminAuthenticated = false;
+        const times = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '20:00', '21:00'];
+
+        // Sediakan slot masa secara dinamik
+        function renderTimeSlots() {
+            const container = document.getElementById('time-slots');
+            container.innerHTML = '';
+            times.forEach(t => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.innerText = t;
+                btn.className = "time-btn border border-gray-200 py-2 rounded-lg text-sm font-medium hover:border-emerald-500 hover:bg-emerald-50 transition-all";
+                btn.onclick = () => selectTime(btn, t);
+                container.appendChild(btn);
+            });
+        }
+
+        function selectTime(element, time) {
+            document.querySelectorAll('.time-btn').forEach(b => {
+                b.classList.remove('bg-emerald-500', 'text-white', 'border-emerald-500');
+                b.classList.add('border-gray-200');
+            });
+            element.classList.remove('border-gray-200');
+            element.classList.add('bg-emerald-500', 'text-white', 'border-emerald-500');
+            document.getElementById('selected-time').value = time;
+        }
+
+        function switchTab(view) {
+            const userView = document.getElementById('user-view');
+            const adminView = document.getElementById('admin-view');
+            const heroSection = document.getElementById('hero-section');
+            const btnUser = document.getElementById('btn-user');
+            const btnAdmin = document.getElementById('btn-admin');
+            const logoutBtn = document.getElementById('logout-btn');
+
+            if (view === 'user') {
+                userView.classList.replace('hidden', 'block');
+                adminView.classList.replace('block', 'hidden');
+                heroSection.classList.remove('hidden');
+                btnUser.classList.add('tab-active');
+                btnAdmin.classList.remove('tab-active');
+                logoutBtn.classList.add('hidden');
+            } else {
+                // Jika mahu ke admin, periksa dulu authentication
+                if (!isAdminAuthenticated) {
+                    showLoginModal();
+                    return;
+                }
+                userView.classList.replace('block', 'hidden');
+                adminView.classList.replace('hidden', 'block');
+                heroSection.classList.add('hidden');
+                btnAdmin.classList.add('tab-active');
+                btnUser.classList.remove('tab-active');
+                logoutBtn.classList.remove('hidden');
+                renderAdminTable();
+            }
+        }
+
+        function showLoginModal() {
+            const modal = document.getElementById('admin-login-modal');
+            const content = document.getElementById('login-modal-content');
+            document.getElementById('admin-password').value = '';
+            document.getElementById('login-error').classList.add('hidden');
+            
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.add('opacity-100');
+                content.classList.replace('scale-90', 'scale-100');
+            }, 10);
+        }
+
+        function closeLoginModal() {
+            const modal = document.getElementById('admin-login-modal');
+            const content = document.getElementById('login-modal-content');
+            modal.classList.remove('opacity-100');
+            content.classList.replace('scale-100', 'scale-90');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        function verifyAdminPassword() {
+            const passInput = document.getElementById('admin-password').value;
+            const errorMsg = document.getElementById('login-error');
+            
+            if (passInput === 'admin123') {
+                isAdminAuthenticated = true;
+                closeLoginModal();
+                switchTab('admin');
+            } else {
+                errorMsg.classList.remove('hidden');
+                document.getElementById('admin-password').classList.add('border-red-500');
+                setTimeout(() => {
+                    document.getElementById('admin-password').classList.remove('border-red-500');
+                }, 1000);
+            }
+        }
+
+        function adminLogout() {
+            isAdminAuthenticated = false;
+            switchTab('user');
+        }
+
+        // Benarkan tekan 'Enter' untuk login
+        document.getElementById('admin-password').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                verifyAdminPassword();
+            }
+        });
+
+        document.getElementById('bookingForm').onsubmit = function(e) {
+            e.preventDefault();
+            
+            const time = document.getElementById('selected-time').value;
+            if (!time) {
+                alertBox("Sila pilih masa temujanji dahulu.");
+                return;
+            }
+
+            const newBooking = {
+                id: Date.now(),
+                name: document.getElementById('name').value,
+                phone: document.getElementById('phone').value,
+                category: document.getElementById('category').value,
+                date: document.getElementById('date').value,
+                time: time,
+                status: 'Dihantar'
+            };
+
+            bookings.push(newBooking);
+            localStorage.setItem('appointments', JSON.stringify(bookings));
+            
+            showNotification(newBooking.phone);
+            this.reset();
+            document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('bg-emerald-500', 'text-white'));
+            document.getElementById('selected-time').value = '';
+        };
+
+        function renderAdminTable() {
+            const body = document.getElementById('adminTableBody');
+            const noData = document.getElementById('no-data');
+            body.innerHTML = '';
+
+            if (bookings.length === 0) {
+                noData.classList.remove('hidden');
+                return;
+            }
+            noData.classList.add('hidden');
+
+            bookings.sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(item => {
+                const row = document.createElement('tr');
+                row.className = "hover:bg-gray-50 transition-colors";
+                row.innerHTML = `
+                    <td class="px-6 py-4">
+                        <div class="font-bold text-gray-800">${item.name}</div>
+                        <div class="text-xs text-gray-500">${item.phone}</div>
+                    </td>
+                    <td class="px-6 py-4 text-sm">
+                        <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-700 font-medium">${item.category}</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm font-semibold text-gray-700">${item.date}</div>
+                        <div class="text-xs text-emerald-600 font-bold">${item.time}</div>
+                    </td>
+                    <td class="px-6 py-4 text-center">
+                        <div class="flex items-center justify-center text-emerald-500 text-sm font-medium">
+                            <i class="fab fa-whatsapp mr-2"></i> ${item.status}
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <button onclick="deleteBooking(${item.id})" class="text-red-400 hover:text-red-600 transition-colors">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                body.appendChild(row);
+            });
+        }
+
+        function deleteBooking(id) {
+            bookings = bookings.filter(b => b.id !== id);
+            localStorage.setItem('appointments', JSON.stringify(bookings));
+            renderAdminTable();
+        }
+
+        function clearAllData() {
+            if(confirm('Adakah anda pasti mahu memadam semua data temujanji?')) {
+                bookings = [];
+                localStorage.removeItem('appointments');
+                renderAdminTable();
+            }
+        }
+
+        function showNotification(phone) {
+            const overlay = document.getElementById('modal-overlay');
+            const content = document.getElementById('modal-content');
+            document.getElementById('notif-phone').innerText = phone;
+            
+            overlay.classList.remove('hidden');
+            setTimeout(() => {
+                overlay.classList.add('opacity-100');
+                content.classList.remove('scale-90');
+                content.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            const overlay = document.getElementById('modal-overlay');
+            overlay.classList.remove('opacity-100');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+            }, 300);
+        }
+
+        function alertBox(msg) {
+            // Pengganti alert() yang lebih cantik
+            const div = document.createElement('div');
+            div.className = "fixed top-5 left-1/2 -translate-x-1/2 bg-red-600 text-white px-6 py-3 rounded-full shadow-2xl z-[100] animate-bounce";
+            div.innerText = msg;
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 3000);
+        }
+
+        window.onload = () => {
+            renderTimeSlots();
+            // Menetapkan tarikh minimum kepada hari ini
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').setAttribute('min', today);
+        };
+    </script>
+</body>
+</html>
